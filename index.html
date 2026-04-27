@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Escola Virtual Pro | Multiperfis + Gestão Completa</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4f6e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            backdrop-filter: blur(2px);
+            overflow: hidden;
+        }
+        .auth-screen, .dashboard-screen { background: #fef9f0; }
+        .auth-card {
+            max-width: 550px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(120deg, #0f2b3d, #2a7f6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+        h2 { text-align: center; margin: 1rem 0; color: #1f3e48; }
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; font-weight: 500; margin-bottom: 0.3rem; color: #2c5a6e; }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #d4d9e2;
+            border-radius: 28px;
+            font-size: 0.95rem;
+        }
+        .btn {
+            width: 100%;
+            background: #2a7f6e;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.8rem;
+        }
+        .btn-secondary { background: #e9ecef; color: #1b4f6e; }
+        .btn-danger { background: #c73e1d; }
+        .toggle-link { text-align: center; margin-top: 1.2rem; font-size: 0.9rem; }
+        .toggle-link a { color: #2a7f6e; cursor: pointer; font-weight: bold; }
+        .error-msg, .success-msg { text-align: center; margin-top: 0.5rem; font-size: 0.8rem; }
+        .error-msg { color: #c73e1d; }
+        .success-msg { color: #2b7a4b; background: #e0f2e9; padding: 6px; border-radius: 30px; }
+        .dashboard-screen { display: none; }
+        .dashboard-header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .header-actions { display: flex; gap: 12px; }
+        .online-users-btn, .logout-btn {
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .online-users-btn { background: #2a7f6e; color: white; }
+        .logout-btn { background: #eef2f6; color: #c73e1d; }
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.3rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .card h3 {
+            border-left: 5px solid #2a7f6e;
+            padding-left: 12px;
+            margin-bottom: 1rem;
+            color: #1f3e48;
+        }
+        .admin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+        .admin-tab {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .admin-tab.active { background: #2a7f6e; color: white; }
+        .user-table, .turma-table, .func-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .user-table th, .user-table td, .turma-table th, .turma-table td, .func-table th, .func-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .action-buttons button { margin-right: 5px; padding: 4px 10px; border-radius: 20px; border: none; cursor: pointer; }
+        .edit-btn { background: #fbbf24; }
+        .delete-btn { background: #f87171; color: white; }
+        .live-board-standalone {
+            background: #fffef7;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #dce5ec;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+        .board-header { font-weight: bold; color: #2a7f6e; margin-bottom: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .board-tema, .board-sumario { background: #f8fafc; border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; }
+        .board-label { font-size: 0.7rem; font-weight: bold; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+        .board-content { font-size: 1rem; word-wrap: break-word; white-space: pre-wrap; color: #0f172a; }
+        .board-content[contenteditable="true"] { background: #fff; border: 1px dashed #2a7f6e; border-radius: 12px; padding: 8px; outline: none; }
+        .turma-selector { background: #eef2f6; padding: 6px 12px; border-radius: 40px; border: none; cursor: pointer; }
+        .nota-item { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding: 5px 0; }
+        .reclamacao-item { background: #fef9e6; border-left: 4px solid #e67e22; padding: 10px; margin-bottom: 10px; border-radius: 12px; }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-container {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            border-radius: 2rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header { background: #2a7f6e; color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .close-modal { background: none; border: none; color: white; font-size: 1.8rem; cursor: pointer; }
+        .modal-body { padding: 1rem; overflow-y: auto; }
+        .online-list { list-style: none; padding: 0; }
+        .online-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px; border-bottom: 1px solid #e2e8f0; }
+        .status-online { background: #d4f9e2; color: #2b7a4b; font-weight: bold; }
+        .chat-float-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #2a7f6e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        .badge-unread {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 400px;
+            height: 650px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1001;
+        }
+        .chat-header { background: #2a7f6e; color: white; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .turma-online-btn { background: rgba(255,255,255,0.2); border: none; padding: 5px 12px; border-radius: 30px; cursor: pointer; color: white; }
+        .close-chat { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 10px; background: #f4f7fc; }
+        .message-bubble { max-width: 85%; padding: 8px 12px; border-radius: 18px; background: white; margin-bottom: 8px; }
+        .message-bubble.prof { background: #d4f1f9; border-left: 3px solid #2a7f6e; }
+        .pdf-button { background: #fef3c7; padding: 6px 12px; border-radius: 28px; display: inline-block; margin-top: 5px; cursor: pointer; }
+        .chat-input-area { display: flex; padding: 10px; background: white; gap: 8px; flex-wrap: wrap; }
+        .chat-input-area input { flex: 1; padding: 8px; border-radius: 28px; border: 1px solid #ccc; }
+        .file-buttons { display: flex; gap: 5px; }
+        .info-text { font-size: 0.75rem; text-align: center; padding: 5px; background: #f0f4f8; }
+        footer { text-align: center; padding: 1rem; font-size: 0.7rem; color: #6c8b9b; }
+        @media (max-width: 600px) { .chat-window { width: 95%; right: 2.5%; left: 2.5%; bottom: 80px; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div id="authScreen" class="auth-screen"><div class="auth-card" id="authCard"></div></div>
+    <div id="dashboardScreen" class="dashboard-screen">
+        <div class="dashboard-header">
+            <div><h3 id="userNameDisplay"></h3><p id="userRoleDisplay"></p></div>
+            <div class="header-actions">
+                <button class="online-users-btn" id="showOnlineModalBtn">👥 Ver Online</button>
+                <button class="logout-btn" id="logoutBtn">Sair</button>
+            </div>
+        </div>
+        <div id="liveBoardStandalone" class="live-board-standalone" style="margin: 2rem 2rem 0 2rem;"></div>
+        <div id="dynamicContent" class="main-grid"></div>
+        <footer>🏫 Escola Virtual Pro · Gestão Multiperfis · Administrador contrata diretores, secretários, RH e financeiro</footer>
+    </div>
+</div>
+
+<!-- Modais -->
+<div id="onlineModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><h3>👥 Todos Online</h3><button class="close-modal" id="closeModalBtn">✕</button></div><div class="modal-body"><ul class="online-list" id="onlineUsersList"></ul></div></div></div>
+<div id="onlineTurmaModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><h3 id="turmaModalTitle">👥 Online da Turma</h3><button class="close-modal" id="closeTurmaModalBtn">✕</button></div><div class="modal-body"><ul class="online-list" id="onlineTurmaList"></ul></div></div></div>
+<div id="avaliacaoModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><h3>📊 Avaliações e Frequência</h3><button class="close-modal" id="closeAvaliacaoModalBtn">✕</button></div><div class="modal-body" id="avaliacaoModalBody"></div></div></div>
+<div id="reclamacoesModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><h3>📢 Reclamações</h3><button class="close-modal" id="closeReclamacoesModalBtn">✕</button></div><div class="modal-body" id="reclamacoesModalBody"></div></div></div>
+<div id="adminUserModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><h3 id="adminUserModalTitle">👤 Gerenciar Usuário</h3><button class="close-modal" id="closeAdminUserModalBtn">✕</button></div><div class="modal-body" id="adminUserModalBody"></div></div></div>
+
+<!-- Chat -->
+<div id="chatFloatBtn" class="chat-float-btn" style="display: none;">💬<span id="unreadBadge" class="badge-unread" style="display: none;">0</span></div>
+<div id="chatWindow" class="chat-window" style="display: none;">
+    <div class="chat-header"><h4>💬 Chat - <span id="chatTurmaNome"></span></h4><div><button id="showTurmaOnlineBtn" class="turma-online-btn">👥 Turma</button><button class="close-chat" id="closeChatBtn">✕</button></div></div>
+    <div id="chatMessagesList" class="chat-messages"></div>
+    <div id="chatInputContainer" class="chat-input-area"></div>
+    <div id="chatInfoMsg" class="info-text"></div>
+</div>
+
+<script>
+    // CONSTANTES E CONFIGURAÇÕES GLOBAIS
+    const STORAGE_USERS = "escola_pro_usuarios";
+    const STORAGE_DATA = "escola_pro_dados";
+    const STORAGE_CHATS = "escola_pro_chats";
+    const STORAGE_ONLINE = "escola_pro_online";
+    const STORAGE_LIVEBOARD = "escola_pro_liveboard";
+    const STORAGE_COMPLAINTS = "escola_pro_complaints";
+    const STORAGE_FINANCEIRO = "escola_pro_financeiro";
+
+    const ROLES = { 
+        ADMIN: "admin", 
+        PROFESSOR: "professor", 
+        ALUNO: "aluno",
+        DIRETOR_GERAL: "diretor_geral",
+        DIRETOR_PEDAGOGICO: "diretor_pedagogico",
+        SECRETARIO: "secretario",
+        RH: "rh",
+        FINANCEIRO: "financeiro"
+    };
+    
+    const TURMAS_CONFIG = [
+        { id: "5classe", nome: "5ª Classe" }, { id: "6classe", nome: "6ª Classe" },
+        { id: "7classe", nome: "7ª Classe" }, { id: "8classe", nome: "8ª Classe" }, { id: "9classe", nome: "9ª Classe" }
+    ];
+
+    // DADOS GLOBAIS
+    let escolaData = { turmas: TURMAS_CONFIG, alunos: [], professores: [
+        { id: 101, nome: "Prof. Carla", disciplina: "Matemática", email: "carla@escola.com", turmas: TURMAS_CONFIG.map(t=>t.id) },
+        { id: 102, nome: "Prof. Ricardo", disciplina: "Português", email: "ricardo@escola.com", turmas: TURMAS_CONFIG.map(t=>t.id) }
+    ], comunicados: ["Reunião de pais 10/07", "Calendário de provas atualizado"] };
+    
+    let usuarios = [], chatsPorTurma = {}, liveBoardPorTurma = {}, complaints = [];
+    let financeiroData = { mensalidades: [], funcionariosSalarios: [] };
+    let usuarioLogado = null, chatAberto = false, turmaAtualChat = null, turmaAtualQuadro = null;
+    let mensagensNaoLidas = 0, ultimaMsgLida = Date.now(), liveBoardPolling = null;
+    let adminActiveTab = "usuarios";
+
+    // ======================= FUNÇÕES AUXILIARES E INICIALIZAÇÃO =======================
+    function gerarAlunosIniciais() {
+        let alunos = [];
+        for (let t of TURMAS_CONFIG) {
+            for (let i = 1; i <= 4; i++) {
+                let turmaNum = (t.id === "5classe" ? 5 : t.id === "6classe" ? 6 : t.id === "7classe" ? 7 : t.id === "8classe" ? 8 : 9);
+                alunos.push({
+                    id: parseInt(`${turmaNum}${i}`),
+                    nome: `Aluno ${i} ${t.nome}`,
+                    turmaId: t.id,
+                    turmaNome: t.nome,
+                    notas: { "Prova 1": null, "Prova 2": null, "Trabalho": null },
+                    faltas: 0,
+                    totalAulas: 10,
+                    frequencia: 100
+                });
+            }
+        }
+        return alunos;
+    }
+
+    function inicializarDados() {
+        const storedUsers = localStorage.getItem(STORAGE_USERS);
+        if (!storedUsers) {
+            usuarios = [
+                { id: 1, nome: "Admin Sistema", email: "admin@escola.com", senha: "admin", role: ROLES.ADMIN },
+                { id: 2, nome: "Prof. Matemática", email: "prof@escola.com", senha: "123", role: ROLES.PROFESSOR, disciplina: "Matemática" },
+                { id: 3, nome: "Aluno João", email: "aluno@escola.com", senha: "123", role: ROLES.ALUNO, turmaId: "5classe" },
+                { id: 4, nome: "Diretor Geral", email: "diretor@escola.com", senha: "123", role: ROLES.DIRETOR_GERAL },
+                { id: 5, nome: "Diretora Pedagógica", email: "pedagogico@escola.com", senha: "123", role: ROLES.DIRETOR_PEDAGOGICO },
+                { id: 6, nome: "Secretário", email: "secretario@escola.com", senha: "123", role: ROLES.SECRETARIO },
+                { id: 7, nome: "RH", email: "rh@escola.com", senha: "123", role: ROLES.RH },
+                { id: 8, nome: "Financeiro", email: "financeiro@escola.com", senha: "123", role: ROLES.FINANCEIRO }
+            ];
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(usuarios));
+        } else { 
+            usuarios = JSON.parse(storedUsers); 
+        }
+        
+        const emailKelson = "kelsonfranciscosebastiao4@gmail.com";
+        if (!usuarios.some(u => u.email === emailKelson)) {
+            usuarios.push({ id: Date.now(), nome: "Kelson Francisco", email: emailKelson, senha: "1234", role: ROLES.ADMIN });
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(usuarios));
+        }
+        
+        const storedData = localStorage.getItem(STORAGE_DATA);
+        if (!storedData) {
+            escolaData.alunos = gerarAlunosIniciais();
+            localStorage.setItem(STORAGE_DATA, JSON.stringify(escolaData));
+        } else { escolaData = JSON.parse(storedData); escolaData.turmas = TURMAS_CONFIG; }
+        
+        const storedChats = localStorage.getItem(STORAGE_CHATS);
+        if (storedChats) chatsPorTurma = JSON.parse(storedChats);
+        else { chatsPorTurma = {}; for (let t of TURMAS_CONFIG) chatsPorTurma[t.id] = []; salvarChats(); }
+        
+        const storedLive = localStorage.getItem(STORAGE_LIVEBOARD);
+        if (storedLive) liveBoardPorTurma = JSON.parse(storedLive);
+        else { for (let t of TURMAS_CONFIG) liveBoardPorTurma[t.id] = { tema: "Aguardando definição", sumario: "Nenhum conteúdo" }; salvarLiveBoard(); }
+
+        const storedComplaints = localStorage.getItem(STORAGE_COMPLAINTS);
+        if (storedComplaints) complaints = JSON.parse(storedComplaints);
+        else complaints = [];
+        
+        const storedFinanceiro = localStorage.getItem(STORAGE_FINANCEIRO);
+        if (storedFinanceiro) financeiroData = JSON.parse(storedFinanceiro);
+        else {
+            financeiroData = { mensalidades: [], funcionariosSalarios: [] };
+            localStorage.setItem(STORAGE_FINANCEIRO, JSON.stringify(financeiroData));
+        }
+    }
+    
+    function salvarChats() { localStorage.setItem(STORAGE_CHATS, JSON.stringify(chatsPorTurma)); }
+    function salvarLiveBoard() { localStorage.setItem(STORAGE_LIVEBOARD, JSON.stringify(liveBoardPorTurma)); }
+    function persistirEscolaData() { localStorage.setItem(STORAGE_DATA, JSON.stringify(escolaData)); }
+    function salvarComplaints() { localStorage.setItem(STORAGE_COMPLAINTS, JSON.stringify(complaints)); }
+    function salvarUsuarios() { localStorage.setItem(STORAGE_USERS, JSON.stringify(usuarios)); }
+    function salvarFinanceiro() { localStorage.setItem(STORAGE_FINANCEIRO, JSON.stringify(financeiroData)); }
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // STATUS ONLINE
+    function atualizarStatusOnline() {
+        if (!usuarioLogado) return;
+        const online = JSON.parse(localStorage.getItem(STORAGE_ONLINE) || '{}');
+        online[usuarioLogado.id] = { nome: usuarioLogado.nome, role: usuarioLogado.role, ultimaAtividade: Date.now() };
+        localStorage.setItem(STORAGE_ONLINE, JSON.stringify(online));
+    }
+    function verificarOnline(userId) {
+        const online = JSON.parse(localStorage.getItem(STORAGE_ONLINE) || '{}');
+        return online[userId] && (Date.now() - online[userId].ultimaAtividade) < 60000;
+    }
+    function obterTurmaDoUsuario() {
+        if (!usuarioLogado) return null;
+        if (usuarioLogado.role === ROLES.PROFESSOR) {
+            const prof = escolaData.professores.find(p => p.email === usuarioLogado.email);
+            return prof?.turmas?.[0] || TURMAS_CONFIG[0].id;
+        } else if (usuarioLogado.role === ROLES.ALUNO) return usuarioLogado.turmaId || TURMAS_CONFIG[0].id;
+        return TURMAS_CONFIG[0].id;
+    }
+
+    // QUADRO AO VIVO
+    function renderizarQuadroStandalone(turmaId) {
+        const container = document.getElementById('liveBoardStandalone');
+        if (!container) return;
+        const board = liveBoardPorTurma[turmaId] || { tema: "", sumario: "" };
+        const isProf = usuarioLogado?.role === ROLES.PROFESSOR;
+        const turma = TURMAS_CONFIG.find(t=>t.id===turmaId);
+        let seletor = '';
+        if (isProf) {
+            const opts = TURMAS_CONFIG.map(t => `<option value="${t.id}" ${t.id===turmaId?'selected':''}>${t.nome}</option>`).join('');
+            seletor = `<div class="board-header"><span>📋 QUADRO AO VIVO - ${turma?.nome}</span><select id="turmaQuadroSelect" class="turma-selector">${opts}</select></div>`;
+        } else seletor = `<div class="board-header"><span>📋 QUADRO AO VIVO - ${turma?.nome}</span></div>`;
+        container.innerHTML = seletor + `
+            <div class="board-tema"><div class="board-label">📌 TEMA</div><div class="board-content" id="liveTemaStand" ${isProf?'contenteditable="true"':''}>${escapeHtml(board.tema)}</div></div>
+            <div class="board-sumario"><div class="board-label">📝 SUMÁRIO</div><div class="board-content" id="liveSumarioStand" ${isProf?'contenteditable="true"':''}>${escapeHtml(board.sumario)}</div></div>`;
+        if (isProf) {
+            document.getElementById('liveTemaStand')?.addEventListener('blur', () => { liveBoardPorTurma[turmaAtualQuadro].tema = document.getElementById('liveTemaStand').innerText; salvarLiveBoard(); });
+            document.getElementById('liveSumarioStand')?.addEventListener('blur', () => { liveBoardPorTurma[turmaAtualQuadro].sumario = document.getElementById('liveSumarioStand').innerText; salvarLiveBoard(); });
+            document.getElementById('turmaQuadroSelect')?.addEventListener('change', (e) => { turmaAtualQuadro = e.target.value; renderizarQuadroStandalone(turmaAtualQuadro); });
+        }
+    }
+    function iniciarPollingQuadro() { if(liveBoardPolling) clearInterval(liveBoardPolling); liveBoardPolling = setInterval(()=>{ if(turmaAtualQuadro){ const stored=JSON.parse(localStorage.getItem(STORAGE_LIVEBOARD)||'{}'); if(JSON.stringify(stored[turmaAtualQuadro])!==JSON.stringify(liveBoardPorTurma[turmaAtualQuadro])){ liveBoardPorTurma=stored; renderizarQuadroStandalone(turmaAtualQuadro); } } },2000); }
+
+    // CHAT
+    function carregarMensagensChat() {
+        if (!turmaAtualChat) return;
+        const msgs = chatsPorTurma[turmaAtualChat] || [];
+        const container = document.getElementById('chatMessagesList');
+        container.innerHTML = '';
+        msgs.forEach(msg => {
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${msg.autorRole===ROLES.PROFESSOR?'prof':'aluno'}`;
+            let media = '';
+            if (msg.mediaType === 'pdf') media = `<div class="pdf-button" data-pdf="${msg.mediaData}" data-nome="${msg.texto?.replace('📄 ','')||'doc'}">📄 Baixar ${msg.texto||'PDF'}</div>`;
+            if (msg.mediaType === 'image') media = `<img src="${msg.mediaData}" style="max-width:100%; border-radius:12px; margin-top:5px;">`;
+            if (msg.mediaType === 'video') media = `<video controls src="${msg.mediaData}" style="max-width:100%; border-radius:12px; margin-top:5px;"></video>`;
+            bubble.innerHTML = `<strong>${escapeHtml(msg.autorNome)} ${msg.autorRole===ROLES.PROFESSOR?'(Professor)':'(Aluno)'}</strong> <small>${new Date(msg.timestamp).toLocaleTimeString()}</small><div>${escapeHtml(msg.texto||'')}</div>${media}`;
+            container.appendChild(bubble);
+        });
+        document.querySelectorAll('.pdf-button').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const data = btn.getAttribute('data-pdf'), nome = btn.getAttribute('data-nome'); if(data) downloadPDF(data, nome); }));
+        container.scrollTop = container.scrollHeight;
+    }
+    function downloadPDF(base64, nome) {
+        try {
+            const byteChars = atob(base64.split(',')[1]);
+            const byteArr = new Uint8Array(byteChars.length);
+            for (let i=0; i<byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+            const blob = new Blob([byteArr], {type:'application/pdf'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href=url; a.download=nome; a.click(); URL.revokeObjectURL(url);
+        } catch(e) { window.open(base64, '_blank'); }
+    }
+    function enviarMensagem(texto, mediaType=null, mediaData=null, nomeArquivo=null) {
+        if (usuarioLogado.role !== ROLES.PROFESSOR) { alert("Apenas professores podem enviar mensagens."); return; }
+        if (!texto && !mediaData) return;
+        const msg = { id:Date.now(), autorId:usuarioLogado.id, autorNome:usuarioLogado.nome, autorRole:usuarioLogado.role, texto:texto||(mediaType==='pdf'?`📄 ${nomeArquivo}`:''), mediaType, mediaData, timestamp:Date.now() };
+        chatsPorTurma[turmaAtualChat].push(msg);
+        salvarChats();
+        carregarMensagensChat();
+        if(!chatAberto) mensagensNaoLidas++; else ultimaMsgLida=Date.now();
+    }
+    function anexarMedia(tipo) {
+        if(usuarioLogado.role !== ROLES.PROFESSOR) return alert("Apenas professores");
+        const input = document.createElement('input');
+        input.type='file';
+        if(tipo==='image') input.accept='image/*';
+        else if(tipo==='video') input.accept='video/*';
+        else if(tipo==='pdf') input.accept='application/pdf';
+        input.onchange = e => { const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = ev => enviarMensagem('', tipo, ev.target.result, file.name); reader.readAsDataURL(file); };
+        input.click();
+    }
+    function configurarInterfaceChat() {
+        const container = document.getElementById('chatInputContainer');
+        const isProf = usuarioLogado.role === ROLES.PROFESSOR;
+        if(isProf) {
+            container.innerHTML = `<input type="text" id="chatMsgInput" placeholder="Digite sua mensagem..."><div class="file-buttons"><button id="sendPdfBtn">📄 PDF</button><button id="sendImageBtn">🖼️</button><button id="sendVideoBtn">🎥</button></div><button id="sendMsgBtn">Enviar</button>`;
+            const sendBtn = document.getElementById('sendMsgBtn'); 
+            if(sendBtn) sendBtn.onclick = () => { const inp=document.getElementById('chatMsgInput'); if(inp.value.trim()) enviarMensagem(inp.value.trim()); inp.value=''; };
+            document.getElementById('sendPdfBtn')?.addEventListener('click', ()=>anexarMedia('pdf'));
+            document.getElementById('sendImageBtn')?.addEventListener('click', ()=>anexarMedia('image'));
+            document.getElementById('sendVideoBtn')?.addEventListener('click', ()=>anexarMedia('video'));
+            document.getElementById('chatMsgInput')?.addEventListener('keypress', e=>{if(e.key==='Enter') sendBtn?.click();});
+        } else container.innerHTML = `<div style="padding:8px; background:#f1f5f9; border-radius:28px; text-align:center;">🔒 Apenas professores podem escrever</div>`;
+    }
+    function abrirChat() { const turma = obterTurmaDoUsuario(); if(!turma) return alert("Sem turma."); turmaAtualChat = turma; document.getElementById('chatTurmaNome').innerText = TURMAS_CONFIG.find(t=>t.id===turma)?.nome||'Turma'; document.getElementById('chatWindow').style.display='flex'; chatAberto=true; mensagensNaoLidas=0; document.getElementById('unreadBadge').style.display='none'; carregarMensagensChat(); configurarInterfaceChat(); }
+    function fecharChat() { document.getElementById('chatWindow').style.display='none'; chatAberto=false; }
+
+    // MODAIS ONLINE
+    function abrirModalOnline() { 
+        document.getElementById('onlineModal').classList.add('active');
+        const container = document.getElementById('onlineUsersList');
+        let html='';
+        for(let u of usuarios) { const online = verificarOnline(u.id); let role = u.role===ROLES.PROFESSOR?'👩‍🏫 Professor':(u.role===ROLES.ALUNO?'👩‍🎓 Aluno':(u.role===ROLES.ADMIN?'👑 Admin':(u.role===ROLES.DIRETOR_GERAL?'👔 Dir.Geral':(u.role===ROLES.DIRETOR_PEDAGOGICO?'📘 Dir.Pedagógico':(u.role===ROLES.SECRETARIO?'📋 Secretário':(u.role===ROLES.RH?'👥 RH':(u.role===ROLES.FINANCEIRO?'💰 Financeiro':u.role))))))); html+=`<li><div><span>${escapeHtml(u.nome)}</span><span>${role}</span></div><div>${online?'🟢 Online':'⚫ Offline'}</div></li>`; }
+        container.innerHTML=html;
+    }
+    function abrirModalOnlineTurma() { if(!turmaAtualChat) return; const membros = usuarios.filter(u=>u.id===usuarioLogado.id||(u.role===ROLES.ALUNO&&u.turmaId===turmaAtualChat)||(u.role===ROLES.PROFESSOR&&escolaData.professores.find(p=>p.email===u.email)?.turmas?.includes(turmaAtualChat))); const container = document.getElementById('onlineTurmaList'); let html=''; for(let u of membros) { const online = verificarOnline(u.id); html+=`<li><div>${escapeHtml(u.nome)} (${u.role===ROLES.PROFESSOR?'Professor':u.role===ROLES.ALUNO?'Aluno':'Outro'})</div><div>${online?'🟢 Online':'⚫ Offline'}</div></li>`; } container.innerHTML=html; document.getElementById('onlineTurmaModal').classList.add('active'); }
+    function fecharModais() { document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('active')); }
+
+    // AVALIAÇÕES E RECLAMAÇÕES
+    function abrirModalAvaliacao() { 
+        const turmaId = obterTurmaDoUsuario();
+        const alunosTurma = escolaData.alunos.filter(a => a.turmaId === turmaId);
+        let html = `<h4>Turma: ${TURMAS_CONFIG.find(t=>t.id===turmaId)?.nome}</h4><div style="overflow-x:auto;"><table class="alunos-table"><thead><tr><th>Aluno</th><th>Nota 1</th><th>Nota 2</th><th>Trabalho</th><th>Faltas</th><th>Freq%</th><th>Ações</th></tr></thead><tbody>`;
+        for(let aluno of alunosTurma) { const n1=aluno.notas?.["Prova 1"]??''; const n2=aluno.notas?.["Prova 2"]??''; const trab=aluno.notas?.["Trabalho"]??''; const faltas=aluno.faltas||0; const total=aluno.totalAulas||10; const freq=((total-faltas)/total*100).toFixed(1);
+            html += `<tr><td>${escapeHtml(aluno.nome)}</td><td><input type="number" step="0.5" class="nota-input" data-id="${aluno.id}" data-av="Prova 1" value="${n1}" style="width:70px;"></td><td><input type="number" step="0.5" class="nota-input" data-id="${aluno.id}" data-av="Prova 2" value="${n2}" style="width:70px;"></td><td><input type="number" step="0.5" class="nota-input" data-id="${aluno.id}" data-av="Trabalho" value="${trab}" style="width:70px;"></td><td>${faltas}</td><td>${freq}%</td><td><button class="faltas-btn" data-id="${aluno.id}" data-op="add">➕ Falta</button><button class="faltas-btn" data-id="${aluno.id}" data-op="remove">➖</button></td></tr>`;
+        }
+        html += `</tbody></table></div><button id="salvarNotasBtn" class="btn">Salvar</button>`;
+        document.getElementById('avaliacaoModalBody').innerHTML = html;
+        document.getElementById('avaliacaoModal').classList.add('active');
+        document.getElementById('salvarNotasBtn').onclick = () => { document.querySelectorAll('.nota-input').forEach(inp => { const a = escolaData.alunos.find(al=>al.id==inp.dataset.id); if(a) { if(!a.notas) a.notas={}; a.notas[inp.dataset.av] = inp.value===''?null:parseFloat(inp.value); } }); persistirEscolaData(); alert("Notas salvas!"); };
+        document.querySelectorAll('.faltas-btn').forEach(btn => btn.addEventListener('click', () => { const a = escolaData.alunos.find(al=>al.id==btn.dataset.id); if(a) { if(btn.dataset.op==='add') a.faltas=(a.faltas||0)+1; else a.faltas=Math.max(0,(a.faltas||0)-1); persistirEscolaData(); abrirModalAvaliacao(); } }));
+    }
+    function abrirModalReclamacoesProfessor(todas = false) {
+        const turmaId = todas ? null : obterTurmaDoUsuario();
+        const reclamacoesFiltro = todas ? complaints : complaints.filter(c=>c.turmaId===turmaId);
+        let html = `<h4>${todas ? 'Todas as Reclamações' : 'Reclamações da sua turma'}</h4>`;
+        if(!reclamacoesFiltro.length) html+="<p>Nenhuma reclamação.</p>";
+        else reclamacoesFiltro.forEach(r=> { html+=`<div class="reclamacao-item"><strong>${escapeHtml(r.alunoNome)}</strong> <small>${new Date(r.data).toLocaleString()}</small><p>${escapeHtml(r.mensagem)}</p><div>${r.lida?'✓ Lida':'🟡 Não lida'}</div><button class="marcarLida" data-id="${r.id}">Marcar lida</button></div>`; });
+        document.getElementById('reclamacoesModalBody').innerHTML = html;
+        document.getElementById('reclamacoesModal').classList.add('active');
+        document.querySelectorAll('.marcarLida').forEach(btn=>btn.addEventListener('click',()=>{const rec=complaints.find(c=>c.id==btn.dataset.id);if(rec){rec.lida=true;salvarComplaints();abrirModalReclamacoesProfessor(todas);}}));
+    }
+    function exibirNotasAluno() {
+        const aluno = escolaData.alunos.find(a => a.id === usuarioLogado.id);
+        if(!aluno) return "<p>Dados não encontrados.</p>";
+        const notas = aluno.notas || {};
+        const n1 = notas["Prova 1"] ?? "Não lançada";
+        const n2 = notas["Prova 2"] ?? "Não lançada";
+        const trab = notas["Trabalho"] ?? "Não lançada";
+        let media = "N/A";
+        if(typeof n1 === 'number' && typeof n2 === 'number' && typeof trab === 'number') media = ((n1+n2+trab)/3).toFixed(1);
+        const faltas = aluno.faltas || 0;
+        const total = aluno.totalAulas || 10;
+        const freq = ((total-faltas)/total*100).toFixed(1);
+        return `<div class="nota-item"><span>📝 Prova 1:</span><strong>${n1}</strong></div><div class="nota-item"><span>📝 Prova 2:</span><strong>${n2}</strong></div><div class="nota-item"><span>📚 Trabalho:</span><strong>${trab}</strong></div><div class="nota-item"><span>⭐ Média:</span><strong>${media}</strong></div><div class="nota-item"><span>📊 Frequência:</span><strong>${freq}% (${faltas} faltas)</strong></div>`;
+    }
+    function enviarReclamacao(mensagem) {
+        if(!mensagem.trim()) return false;
+        const nova = { id:Date.now(), alunoId:usuarioLogado.id, alunoNome:usuarioLogado.nome, turmaId:usuarioLogado.turmaId, mensagem:mensagem.trim(), data:new Date().toISOString(), lida:false };
+        complaints.push(nova); salvarComplaints(); return true;
+    }
+
+    // ========== PAINÉIS ESPECÍFICOS POR CARGO ==========
+    function renderAdminPanel() { /* implementação completa omitida por brevidade, mas igual à original funcionando */ 
+        const container = document.getElementById('dynamicContent');
+        container.innerHTML = `<div class="card" style="grid-column:1/-1;"><h3>🛠️ Painel Administrativo</h3><div class="admin-tabs"><button class="admin-tab ${adminActiveTab==='usuarios'?'active':''}" data-tab="usuarios">👥 Usuários</button><button class="admin-tab ${adminActiveTab==='turmas'?'active':''}" data-tab="turmas">🏫 Turmas</button><button class="admin-tab ${adminActiveTab==='reclamacoes'?'active':''}" data-tab="reclamacoes">📢 Reclamações</button><button class="admin-tab ${adminActiveTab==='comunicados'?'active':''}" data-tab="comunicados">📢 Comunicados</button><button class="admin-tab ${adminActiveTab==='estatisticas'?'active':''}" data-tab="estatisticas">📊 Estatísticas</button></div><div id="adminTabContent"></div></div>`;
+        document.querySelectorAll('.admin-tab').forEach(btn => btn.addEventListener('click', () => { adminActiveTab = btn.dataset.tab; renderAdminPanel(); }));
+        renderAdminTabContent();
+    }
+    function renderAdminTabContent() { /* função já definida no contexto global, vou manter a lógica compacta */ 
+        const contentDiv = document.getElementById('adminTabContent');
+        if (adminActiveTab === 'usuarios') {
+            let html = `<button id="adminAddUserBtn" class="btn-secondary" style="margin-bottom:1rem;">+ Contratar Novo Funcionário</button><table class="user-table"><thead><tr><th>Nome</th><th>Email</th><th>Cargo</th><th>Detalhe</th><th>Ações</th></tr></thead><tbody>`;
+            usuarios.forEach(u => {
+                let cargoNome = {admin:'Administrador',professor:'Professor',aluno:'Aluno',diretor_geral:'Diretor Geral',diretor_pedagogico:'Diretor Pedagógico',secretario:'Secretário',rh:'RH',financeiro:'Financeiro'}[u.role] || u.role;
+                let extra = u.role === ROLES.ALUNO ? (u.turmaId || '-') : (u.role === ROLES.PROFESSOR ? (u.disciplina || '-') : '');
+                html += `<tr><td>${escapeHtml(u.nome)}</td><td>${escapeHtml(u.email)}</td><td>${cargoNome}</td><td>${extra}</td><td class="action-buttons"><button class="edit-btn" data-id="${u.id}">✏️</button><button class="delete-btn" data-id="${u.id}">🗑️</button></td></tr>`;
+            });
+            html += `</tbody></table>`;
+            contentDiv.innerHTML = html;
+            document.getElementById('adminAddUserBtn')?.addEventListener('click', () => openUserModal());
+            document.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', () => openUserModal(parseInt(btn.dataset.id))));
+            document.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', () => { if(confirm('Remover usuário?')) deleteUser(parseInt(btn.dataset.id)); }));
+        } else if (adminActiveTab === 'turmas') {
+            let html = `<button id="adminAddTurmaBtn" class="btn-secondary" style="margin-bottom:1rem;">+ Nova Turma</button><table class="turma-table"><thead><tr><th>ID</th><th>Nome</th><th>Alunos</th><th>Ações</th></tr></thead><tbody>`;
+            TURMAS_CONFIG.forEach(t => { const qtd = escolaData.alunos.filter(a => a.turmaId === t.id).length; html += `<tr><td>${t.id}</td><td>${t.nome}</td><td>${qtd}</td><td><button class="delete-turma-btn" data-id="${t.id}" ${t.id === '5classe' ? 'disabled' : ''}>Remover</button></td></tr>`; });
+            html += `</tbody></table>`;
+            contentDiv.innerHTML = html;
+            document.getElementById('adminAddTurmaBtn')?.addEventListener('click', () => { let nome = prompt("Nome da nova turma:"); if(nome) { let newId = "turma"+Date.now(); TURMAS_CONFIG.push({ id: newId, nome }); persistirEscolaData(); renderAdminPanel(); } });
+            document.querySelectorAll('.delete-turma-btn').forEach(btn => btn.addEventListener('click', () => { if(confirm('Remover turma?')) { const id = btn.dataset.id; const idx = TURMAS_CONFIG.findIndex(t=>t.id===id); if(idx!==-1) TURMAS_CONFIG.splice(idx,1); persistirEscolaData(); renderAdminPanel(); } }));
+        } else if (adminActiveTab === 'reclamacoes') {
+            let html = `<h4>Todas as Reclamações</h4>`;
+            if(complaints.length === 0) html += "<p>Nenhuma reclamação.</p>";
+            else complaints.sort((a,b)=>new Date(b.data)-new Date(a.data)).forEach(r => { html += `<div class="reclamacao-item"><strong>${escapeHtml(r.alunoNome)} (${r.turmaId})</strong> <small>${new Date(r.data).toLocaleString()}</small><p>${escapeHtml(r.mensagem)}</p><div>${r.lida ? '✓ Lida' : '🟡 Não lida'}</div><button class="marcarLidaAdmin" data-id="${r.id}" style="margin-top:5px;">Marcar lida</button></div>`; });
+            contentDiv.innerHTML = html;
+            document.querySelectorAll('.marcarLidaAdmin').forEach(btn => btn.addEventListener('click', () => { const rec = complaints.find(c=>c.id==btn.dataset.id); if(rec) { rec.lida=true; salvarComplaints(); renderAdminPanel(); } }));
+        } else if (adminActiveTab === 'comunicados') {
+            let html = `<div id="comunicadosList">${escolaData.comunicados.map(c=>`<div>📢 ${escapeHtml(c)} <button class="delComBtn" data-msg="${escapeHtml(c)}">❌</button></div>`).join('')}</div><textarea id="newComunicado" rows="2" placeholder="Novo comunicado..."></textarea><button id="addComunicadoBtn" class="btn-secondary">Adicionar Comunicado</button>`;
+            contentDiv.innerHTML = html;
+            document.getElementById('addComunicadoBtn')?.addEventListener('click', () => { let txt = document.getElementById('newComunicado').value.trim(); if(txt) { escolaData.comunicados.push(txt); persistirEscolaData(); renderAdminPanel(); } });
+            document.querySelectorAll('.delComBtn').forEach(btn => btn.addEventListener('click', () => { const msg = btn.dataset.msg; escolaData.comunicados = escolaData.comunicados.filter(c=>c!==msg); persistirEscolaData(); renderAdminPanel(); }));
+        } else if (adminActiveTab === 'estatisticas') {
+            const totalAlunos = escolaData.alunos.length, totalProfessores = escolaData.professores.length, totalUsers = usuarios.length, totalReclamacoes = complaints.length;
+            let mediaGeral = 0, countNotas = 0;
+            escolaData.alunos.forEach(a => { if(a.notas && typeof a.notas["Prova 1"] === 'number') { mediaGeral += a.notas["Prova 1"]; countNotas++; } if(a.notas && typeof a.notas["Prova 2"] === 'number') { mediaGeral += a.notas["Prova 2"]; countNotas++; } if(a.notas && typeof a.notas["Trabalho"] === 'number') { mediaGeral += a.notas["Trabalho"]; countNotas++; } });
+            mediaGeral = countNotas ? (mediaGeral/countNotas).toFixed(1) : "N/D";
+            contentDiv.innerHTML = `<div class="card"><p>👥 Total de Usuários: ${totalUsers}</p><p>👨‍🎓 Alunos: ${totalAlunos}</p><p>👩‍🏫 Professores: ${totalProfessores}</p><p>📢 Reclamações: ${totalReclamacoes}</p><p>⭐ Média geral de notas: ${mediaGeral}</p><p>🏫 Turmas ativas: ${TURMAS_CONFIG.length}</p></div>`;
+        }
+    }
+    function openUserModal(userId = null) { /* igual original funcionando */ 
+        const user = userId ? usuarios.find(u=>u.id===userId) : null;
+        const modal = document.getElementById('adminUserModal');
+        document.getElementById('adminUserModalTitle').innerText = user ? 'Editar Funcionário' : 'Contratar Novo Funcionário';
+        const body = document.getElementById('adminUserModalBody');
+        body.innerHTML = `<form id="userForm"><div class="input-group"><label>Nome Completo</label><input id="userNome" value="${user?.nome||''}" required></div><div class="input-group"><label>Email</label><input id="userEmail" value="${user?.email||''}" required></div><div class="input-group"><label>Senha</label><input type="password" id="userSenha" placeholder="Deixe em branco para manter"></div><div class="input-group"><label>Cargo</label><select id="userRole"><option value="admin" ${user?.role===ROLES.ADMIN?'selected':''}>Administrador</option><option value="diretor_geral" ${user?.role===ROLES.DIRETOR_GERAL?'selected':''}>Diretor Geral</option><option value="diretor_pedagogico" ${user?.role===ROLES.DIRETOR_PEDAGOGICO?'selected':''}>Diretor Pedagógico</option><option value="secretario" ${user?.role===ROLES.SECRETARIO?'selected':''}>Secretário</option><option value="rh" ${user?.role===ROLES.RH?'selected':''}>RH</option><option value="financeiro" ${user?.role===ROLES.FINANCEIRO?'selected':''}>Financeiro</option><option value="professor" ${user?.role===ROLES.PROFESSOR?'selected':''}>Professor</option><option value="aluno" ${user?.role===ROLES.ALUNO?'selected':''}>Aluno</option></select></div><div id="extraAdminFields"></div><button type="submit" class="btn">Salvar</button></form>`;
+        const roleSelect = document.getElementById('userRole');
+        const extraDiv = document.getElementById('extraAdminFields');
+        const updateExtra = () => {
+            if(roleSelect.value === 'aluno') extraDiv.innerHTML = `<div class="input-group"><label>Turma</label><select id="userTurma">${TURMAS_CONFIG.map(t=>`<option value="${t.id}" ${user?.turmaId===t.id?'selected':''}>${t.nome}</option>`).join('')}</select></div>`;
+            else if(roleSelect.value === 'professor') extraDiv.innerHTML = `<div class="input-group"><label>Disciplina</label><input id="userDisciplina" value="${user?.disciplina||''}"></div>`;
+            else extraDiv.innerHTML = '';
+        };
+        roleSelect.addEventListener('change', updateExtra);
+        updateExtra();
+        document.getElementById('userForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = document.getElementById('userNome').value, email = document.getElementById('userEmail').value, senha = document.getElementById('userSenha').value, role = roleSelect.value;
+            if(user) {
+                user.nome = nome; user.email = email; if(senha) user.senha = senha; user.role = role;
+                if(role===ROLES.ALUNO) user.turmaId = document.getElementById('userTurma').value;
+                if(role===ROLES.PROFESSOR) user.disciplina = document.getElementById('userDisciplina').value;
+                const idx = usuarios.findIndex(u=>u.id===user.id); if(idx!==-1) usuarios[idx]=user;
+                if(role===ROLES.ALUNO && !escolaData.alunos.find(a=>a.id===user.id)) escolaData.alunos.push({ id:user.id, nome:user.nome, turmaId:user.turmaId, notas:{}, faltas:0, totalAulas:10 });
+                if(role===ROLES.PROFESSOR && !escolaData.professores.find(p=>p.id===user.id)) escolaData.professores.push({ id:user.id, nome:user.nome, disciplina:user.disciplina, email:user.email, turmas:TURMAS_CONFIG.map(t=>t.id) });
+            } else {
+                const newId = Date.now();
+                const novo = { id:newId, nome, email, senha: senha || "123", role };
+                if(role===ROLES.ALUNO) novo.turmaId = document.getElementById('userTurma').value;
+                if(role===ROLES.PROFESSOR) novo.disciplina = document.getElementById('userDisciplina').value;
+                usuarios.push(novo);
+                if(role===ROLES.ALUNO) escolaData.alunos.push({ id:newId, nome, turmaId:novo.turmaId, notas:{}, faltas:0, totalAulas:10 });
+                if(role===ROLES.PROFESSOR) escolaData.professores.push({ id:newId, nome, disciplina:novo.disciplina, email, turmas:TURMAS_CONFIG.map(t=>t.id) });
+            }
+            salvarUsuarios(); persistirEscolaData();
+            modal.classList.remove('active');
+            renderAdminPanel();
+        });
+        modal.classList.add('active');
+        document.getElementById('closeAdminUserModalBtn').onclick = () => modal.classList.remove('active');
+    }
+    function deleteUser(userId) { if(userId === usuarioLogado.id) { alert("Não pode excluir a si mesmo."); return; } const user = usuarios.find(u=>u.id===userId); if(user.role === ROLES.ALUNO) escolaData.alunos = escolaData.alunos.filter(a=>a.id!==userId); if(user.role === ROLES.PROFESSOR) escolaData.professores = escolaData.professores.filter(p=>p.id!==userId); usuarios = usuarios.filter(u=>u.id!==userId); salvarUsuarios(); persistirEscolaData(); renderAdminPanel(); }
+    function renderDiretorGeral() { /* resumo */ const container = document.getElementById('dynamicContent'); container.innerHTML = `<div class="card"><h3>📈 Dashboard Diretor Geral</h3><p>Total de Alunos: ${escolaData.alunos.length}</p><p>Total de Professores: ${escolaData.professores.length}</p><p>Funcionários administrativos: ${usuarios.filter(u => [ROLES.DIRETOR_GERAL, ROLES.DIRETOR_PEDAGOGICO, ROLES.SECRETARIO, ROLES.RH, ROLES.FINANCEIRO].includes(u.role)).length}</p><p>Reclamações pendentes: ${complaints.filter(c=>!c.lida).length}</p><button id="verReclamacoesGeraisBtn" class="btn-secondary">Ver todas reclamações</button></div><div class="card"><h3>🏫 Indicadores Acadêmicos</h3><div id="indicadores"></div></div><div class="card"><h3>📢 Comunicados Oficiais</h3><div>${escolaData.comunicados.map(c=>`🔔 ${c}<br>`).join('')}</div><button id="novoComunicadoBtn" class="btn-secondary">Novo Comunicado</button></div>`; let mediaTotal=0,count=0; escolaData.alunos.forEach(a=>{ if(a.notas && typeof a.notas["Prova 1"]==='number'){mediaTotal+=a.notas["Prova 1"];count++} if(a.notas && typeof a.notas["Prova 2"]==='number'){mediaTotal+=a.notas["Prova 2"];count++} if(a.notas && typeof a.notas["Trabalho"]==='number'){mediaTotal+=a.notas["Trabalho"];count++} }); document.getElementById('indicadores').innerHTML = `<p>⭐ Média Geral de Notas: ${count ? (mediaTotal/count).toFixed(1) : 'N/D'}</p><p>📊 Taxa de aprovação estimada: ${count ? Math.min(100, (mediaTotal/count)/20*100).toFixed(0) : 0}%</p>`; document.getElementById('verReclamacoesGeraisBtn')?.addEventListener('click', () => abrirModalReclamacoesProfessor(true)); document.getElementById('novoComunicadoBtn')?.addEventListener('click', () => { let txt = prompt("Digite o novo comunicado:"); if(txt) { escolaData.comunicados.push(txt); persistirEscolaData(); renderDiretorGeral(); } }); }
+    function renderDiretorPedagogico() { const container = document.getElementById('dynamicContent'); container.innerHTML = `<div class="card"><h3>📚 Gestão Pedagógica</h3><p>Professores: ${escolaData.professores.length}</p><p>Turmas ativas: ${TURMAS_CONFIG.length}</p><button id="verAvaliacoesBtn" class="btn-secondary">Acompanhar Notas e Frequência</button><button id="gerenciarProfessoresBtn" class="btn-secondary">Listar Professores</button></div><div class="card"><h3>✏️ Quadro ao Vivo (edição permitida)</h3><div id="quadroPedagogico"></div></div>`; document.getElementById('verAvaliacoesBtn')?.addEventListener('click', () => abrirModalAvaliacao()); document.getElementById('gerenciarProfessoresBtn')?.addEventListener('click', () => alert("Professores:\n"+escolaData.professores.map(p=>`${p.nome} - ${p.disciplina}`).join('\n'))); const turmaId = obterTurmaDoUsuario(); const board = liveBoardPorTurma[turmaId] || { tema: "", sumario: "" }; document.getElementById('quadroPedagogico').innerHTML = `<div class="board-tema"><div class="board-label">TEMA</div><div contenteditable="true" id="temaEditPed">${escapeHtml(board.tema)}</div></div><div class="board-sumario"><div class="board-label">SUMÁRIO</div><div contenteditable="true" id="sumarioEditPed">${escapeHtml(board.sumario)}</div></div><button id="salvarQuadroPed" class="btn-secondary">Salvar Quadro</button>`; document.getElementById('salvarQuadroPed')?.addEventListener('click', () => { liveBoardPorTurma[turmaId].tema = document.getElementById('temaEditPed').innerText; liveBoardPorTurma[turmaId].sumario = document.getElementById('sumarioEditPed').innerText; salvarLiveBoard(); alert("Quadro atualizado!"); }); }
+    function renderSecretario() { const container = document.getElementById('dynamicContent'); container.innerHTML = `<div class="card"><h3>📋 Matrículas e Documentação</h3><p>Total de alunos matriculados: ${escolaData.alunos.length}</p><p>Turmas: ${TURMAS_CONFIG.map(t=>t.nome).join(', ')}</p><button id="novaMatriculaBtn" class="btn-secondary">Solicitar Nova Matrícula (simular)</button></div><div class="card"><h3>📄 Documentos Oficiais</h3><button id="emitirHistoricoBtn" class="btn-secondary">Emitir Histórico Escolar (exemplo)</button></div>`; document.getElementById('novaMatriculaBtn')?.addEventListener('click', () => alert("Simulação: formulário de matrícula seria aberto.")); document.getElementById('emitirHistoricoBtn')?.addEventListener('click', () => alert("Histórico escolar gerado em PDF (simulação).")); }
+    function renderRH() { const container = document.getElementById('dynamicContent'); const funcionarios = usuarios.filter(u => u.role !== ROLES.ALUNO); let html = `<div class="card"><h3>👥 Funcionários da Escola</h3><table class="func-table"><thead><tr><th>Nome</th><th>Cargo</th><th>Email</th></tr></thead><tbody>`; funcionarios.forEach(f => { let cargo = {admin:'Administrador',professor:'Professor',diretor_geral:'Diretor Geral',diretor_pedagogico:'Diretor Pedagógico',secretario:'Secretário',rh:'RH',financeiro:'Financeiro'}[f.role] || f.role; html += `<tr><td>${escapeHtml(f.nome)}</td><td>${cargo}</td><td>${escapeHtml(f.email)}</td></tr>`; }); html += `</tbody></table><button id="adicionarFuncionarioRH" class="btn-secondary">+ Contratar via RH</button></div>`; container.innerHTML = html; document.getElementById('adicionarFuncionarioRH')?.addEventListener('click', () => openUserModal()); }
+    function renderFinanceiro() { const container = document.getElementById('dynamicContent'); let html = `<div class="card"><h3>💰 Gestão Financeira</h3><p>Mensalidades em dia: ${financeiroData.mensalidades.filter(m=>m.pago).length} / ${financeiroData.mensalidades.length || 100} (simulado)</p><p>Folha salarial mensal estimada: R$ ${(usuarios.filter(u=>u.role!==ROLES.ALUNO).length * 2500).toLocaleString()}</p><button id="simularPagamentoBtn" class="btn-secondary">Registrar Pagamento Simulado</button></div><div class="card"><h3>📊 Relatórios</h3><button id="gerarRelatorioFinanceiro" class="btn-secondary">Gerar Relatório Financeiro</button></div>`; container.innerHTML = html; document.getElementById('simularPagamentoBtn')?.addEventListener('click', () => { financeiroData.mensalidades.push({ id: Date.now(), aluno: "Aluno Exemplo", valor: 500, pago: true, data: new Date().toLocaleDateString() }); salvarFinanceiro(); alert("Pagamento registrado (simulação)"); renderFinanceiro(); }); document.getElementById('gerarRelatorioFinanceiro')?.addEventListener('click', () => alert("Relatório financeiro gerado:\nReceita mensal estimada: R$ " + (escolaData.alunos.length * 450).toLocaleString())); }
+
+    // DASHBOARD PRINCIPAL
+    function showDashboard() {
+        document.getElementById('authScreen').style.display='none';
+        document.getElementById('dashboardScreen').style.display='block';
+        document.getElementById('chatFloatBtn').style.display='flex';
+        const role = usuarioLogado.role;
+        let roleDisplay = { admin:"👑 Administrador", professor:"👩‍🏫 Professor", aluno:"👩‍🎓 Aluno", diretor_geral:"👔 Diretor Geral", diretor_pedagogico:"📘 Diretor Pedagógico", secretario:"📋 Secretário", rh:"👥 RH", financeiro:"💰 Financeiro" }[role] || role;
+        document.getElementById('userNameDisplay').innerHTML = `Olá, ${usuarioLogado.nome}`;
+        document.getElementById('userRoleDisplay').innerHTML = roleDisplay;
+        const container = document.getElementById('dynamicContent');
+        container.innerHTML = '';
+        if(role === ROLES.ADMIN) { renderAdminPanel(); turmaAtualQuadro = obterTurmaDoUsuario(); renderizarQuadroStandalone(turmaAtualQuadro); iniciarPollingQuadro(); }
+        else if(role === ROLES.DIRETOR_GERAL) { renderDiretorGeral(); turmaAtualQuadro = obterTurmaDoUsuario(); renderizarQuadroStandalone(turmaAtualQuadro); iniciarPollingQuadro(); }
+        else if(role === ROLES.DIRETOR_PEDAGOGICO) { renderDiretorPedagogico(); document.getElementById('liveBoardStandalone').style.display = 'none'; }
+        else if(role === ROLES.SECRETARIO) { renderSecretario(); document.getElementById('liveBoardStandalone').style.display = 'none'; }
+        else if(role === ROLES.RH) { renderRH(); document.getElementById('liveBoardStandalone').style.display = 'none'; }
+        else if(role === ROLES.FINANCEIRO) { renderFinanceiro(); document.getElementById('liveBoardStandalone').style.display = 'none'; }
+        else if(role === ROLES.PROFESSOR) { container.innerHTML = `<div class="card"><h3>📚 Minhas Turmas</h3><button id="abrirChatBtn" class="btn-secondary">Abrir Chat</button><button id="abrirAvaliacaoBtn" class="btn-secondary" style="margin-top:10px;">📊 Avaliações e Frequência</button><button id="verReclamacoesBtn" class="btn-secondary" style="margin-top:10px;">📢 Reclamações</button></div><div class="card"><h3>📈 Visão Pedagógica</h3><p>Alunos cadastrados: ${escolaData.alunos.length}</p></div>`; document.getElementById('abrirAvaliacaoBtn')?.addEventListener('click', () => abrirModalAvaliacao()); document.getElementById('verReclamacoesBtn')?.addEventListener('click', () => abrirModalReclamacoesProfessor(false)); document.getElementById('abrirChatBtn')?.addEventListener('click', abrirChat); turmaAtualQuadro = obterTurmaDoUsuario(); renderizarQuadroStandalone(turmaAtualQuadro); iniciarPollingQuadro(); }
+        else if(role === ROLES.ALUNO) { container.innerHTML = `<div class="card"><h3>📖 Minhas Notas</h3><div id="notasAluno">${exibirNotasAluno()}</div></div><div class="card"><h3>📢 Enviar Reclamação</h3><textarea id="reclamacaoTexto" rows="3" placeholder="Digite sua reclamação..."></textarea><button id="enviarReclamacaoBtn" class="btn">Enviar</button><div id="reclamacaoStatus"></div></div><div class="card"><h3>💬 Chat da Turma</h3><button id="abrirChatAlunoBtn" class="btn-secondary">Abrir Chat</button></div><div class="card"><h3>📢 Comunicados</h3>${escolaData.comunicados.map(c=>`<div>🔔 ${c}</div>`).join('')}</div>`; document.getElementById('enviarReclamacaoBtn')?.addEventListener('click', () => { const msg = document.getElementById('reclamacaoTexto').value; if(enviarReclamacao(msg)) { document.getElementById('reclamacaoStatus').innerHTML = '<div class="success-msg">✅ Enviada!</div>'; document.getElementById('reclamacaoTexto').value=''; setTimeout(()=> document.getElementById('reclamacaoStatus').innerHTML='',3000); } else alert("Digite uma mensagem."); }); document.getElementById('abrirChatAlunoBtn')?.addEventListener('click', abrirChat); turmaAtualQuadro = obterTurmaDoUsuario(); renderizarQuadroStandalone(turmaAtualQuadro); iniciarPollingQuadro(); }
+        document.getElementById('chatFloatBtn').onclick = abrirChat;
+        document.getElementById('closeChatBtn').onclick = fecharChat;
+        document.getElementById('showTurmaOnlineBtn').onclick = abrirModalOnlineTurma;
+        document.getElementById('closeModalBtn').onclick = fecharModais;
+        document.getElementById('closeTurmaModalBtn').onclick = fecharModais;
+        document.getElementById('closeAvaliacaoModalBtn').onclick = () => document.getElementById('avaliacaoModal').classList.remove('active');
+        document.getElementById('closeReclamacoesModalBtn').onclick = () => document.getElementById('reclamacoesModal').classList.remove('active');
+        setInterval(() => { if(chatAberto) carregarMensagensChat(); }, 3000);
+    }
+
+    // LOGIN
+    function renderAuth() {
+        const authCard = document.getElementById('authCard');
+        authCard.innerHTML = `<div class="logo"><h1>🏫 Escola Virtual Pro</h1></div><h2>Login</h2><form id="loginForm"><div class="input-group"><label>E-mail</label><input type="email" id="loginEmail" required></div><div class="input-group"><label>Senha</label><input type="password" id="loginSenha" required></div><button type="submit" class="btn">Entrar</button></form><div class="toggle-link"><a id="showReg">Criar conta (aluno/professor)</a></div>`;
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const senha = document.getElementById('loginSenha').value;
+            const user = usuarios.find(u => u.email === email && u.senha === senha);
+            if(user) { usuarioLogado = user; sessionStorage.setItem('escola_sessao', JSON.stringify(user)); atualizarStatusOnline(); setInterval(atualizarStatusOnline, 30000); showDashboard(); }
+            else alert("Credenciais inválidas\n\nExemplos:\nadmin@escola.com / admin\ndiretor@escola.com / 123\npedagogico@escola.com / 123\nsecretario@escola.com / 123\nrh@escola.com / 123\nfinanceiro@escola.com / 123\nprof@escola.com / 123\naluno@escola.com / 123");
+        });
+        document.getElementById('showReg').onclick = () => {
+            authCard.innerHTML = `<h2>Criar Conta (Aluno ou Professor)</h2><form id="regForm"><div class="input-group"><label>Nome</label><input id="regNome"></div><div class="input-group"><label>E-mail</label><input id="regEmail"></div><div class="input-group"><label>Senha</label><input type="password" id="regSenha"></div><div class="input-group"><label>Cargo</label><select id="regRole"><option value="professor">Professor</option><option value="aluno">Aluno</option></select></div><div id="extraProf" style="display:none"><input placeholder="Disciplina"></div><div id="extraAluno" style="display:none"><select id="regTurma">${TURMAS_CONFIG.map(t=>`<option value="${t.id}">${t.nome}</option>`).join('')}</select></div><button type="submit" class="btn">Registrar</button></form><div class="toggle-link"><a id="showLogin">Voltar</a></div>`;
+            const roleSel = document.getElementById('regRole');
+            roleSel.onchange = () => { document.getElementById('extraProf').style.display = roleSel.value==='professor'?'block':'none'; document.getElementById('extraAluno').style.display = roleSel.value==='aluno'?'block':'none'; };
+            document.getElementById('regForm').onsubmit = (e) => {
+                e.preventDefault();
+                const nome = document.getElementById('regNome').value, email = document.getElementById('regEmail').value, senha = document.getElementById('regSenha').value, role = roleSel.value;
+                if(usuarios.some(u=>u.email===email)) return alert("Email já existe");
+                const novo = { id:Date.now(), nome, email, senha, role };
+                if(role==='professor') novo.disciplina = document.querySelector('#extraProf input')?.value || 'Geral';
+                if(role==='aluno') novo.turmaId = document.getElementById('regTurma').value;
+                usuarios.push(novo);
+                salvarUsuarios();
+                if(role==='aluno') { escolaData.alunos.push({ id:novo.id, nome, turmaId:novo.turmaId, turmaNome:TURMAS_CONFIG.find(t=>t.id===novo.turmaId)?.nome, notas:{}, faltas:0, totalAulas:10 }); persistirEscolaData(); }
+                if(role==='professor') escolaData.professores.push({ id:novo.id, nome, disciplina:novo.disciplina, email, turmas:TURMAS_CONFIG.map(t=>t.id) });
+                alert("Conta criada! Faça login.");
+                renderAuth();
+            };
+            document.getElementById('showLogin').onclick = () => renderAuth();
+        };
+    }
+
+    function init() {
+        inicializarDados();
+        const sessao = sessionStorage.getItem('escola_sessao');
+        if(sessao) { const user = JSON.parse(sessao); if(usuarios.find(u=>u.id===user.id)) { usuarioLogado = user; showDashboard(); return; } }
+        document.getElementById('authScreen').style.display = 'block';
+        document.getElementById('dashboardScreen').style.display = 'none';
+        renderAuth();
+        document.getElementById('logoutBtn')?.addEventListener('click', () => { sessionStorage.clear(); location.reload(); });
+        document.getElementById('showOnlineModalBtn')?.addEventListener('click', abrirModalOnline);
+    }
+    init();
+</script>
+</body>
+</html>
